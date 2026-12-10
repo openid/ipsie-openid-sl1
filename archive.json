@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-12T05:18:44.027524+00:00",
+  "timestamp": "2026-12-10T12:28:03.763520+00:00",
   "repo": "openid/ipsie-openid-sl1",
   "labels": [
     {
@@ -73,6 +73,22 @@
           "updatedAt": "2026-11-10T19:01:35Z"
         }
       ]
+    },
+    {
+      "number": 16,
+      "id": "I_kwDOOE2vos8AAAABnAqQOQ",
+      "title": "Crypto agility requirements for SL1: key handling, cache bounds and algorithm changes",
+      "url": "https://github.com/openid/ipsie-openid-sl1/issues/16",
+      "state": "OPEN",
+      "author": "sahil9009git",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "Aaron's Dec 3 note proposes adding crypto agility requirements to SL1 and SL2 before the spring Implementer's Draft. On the list (Dec 4-5), Tejaswi Suresh and I proposed the five requirements below, each with a test. Tejaswi ran 16 JWT/JWKS libraries against a JWK Set that also holds an ML-DSA-44 key, and 4 rejected the whole set, so item 1 can't be assumed.\n\n### Requirements for Relying Parties\n\n- **1.** MUST ignore a key in the OpenID Provider's JWK Set whose `kty`, `crv` or `alg` it does not recognize, and MUST NOT reject the JWK Set because of it. (This raises the SHOULD in RFC 7517, Section 5.)\n- **2.** MUST NOT use a cached copy of the OpenID Provider's JWK Set or discovery metadata more than 24 hours after retrieving it, and MUST NOT assign either a heuristic freshness lifetime (RFC 9111, Section 4.2.2). The 24-hour value is a starting point for the WG to confirm.\n- **3.** MUST retrieve the JWK Set again when an ID Token's `kid` is not in its cached copy, as Section 10.1.1 of OpenID Connect Core describes, and MUST limit how often it does so.\n- **5.** MUST accept only the signing algorithms in its registration or configuration, not every algorithm its JWK Set can verify, and MUST be able to remove an algorithm by configuration, without a code change.\n\n### Requirements for OpenID Providers\n\n- **4.** MUST let a Relying Party change its ID Token signing algorithm without re-onboarding, either by administrative configuration or by a client configuration update under RFC 7592 where the OpenID Provider supports it. RFC 7592 updates are authenticated with a registration access token, so this fits SL1's existing ban on unauthenticated Dynamic Client Registration.\n\n### Tests\n\n- **T1, unknown key type:** a JWK Set lists an RFC 9964 ML-DSA-44 key (`kty` AKP) before an ES256 key; the RP accepts an ID Token signed with the ES256 key. (Tejaswi)\n- **T2, cache bound:** withdraw a key from the JWK Set; once the maximum cache period has passed, the RP rejects an ID Token signed with it. (Sahil)\n- **T3, re-fetch:** sign an ID Token with a newly published `kid`; the RP retrieves the JWK Set again and accepts it. (Sahil)\n- **T4, algorithm change:** change the RP's ID Token signing algorithm by configuration or RFC 7592; the OP signs the next ID Token with the new algorithm. (Sahil)\n- **T5, downgrade:** after the change, leave the old key published; the RP rejects an ID Token signed with the old algorithm. (Tejaswi)\n\nTest vectors and harness: https://github.com/sahil9009git/ipsie-sl1-crypto-agility-tests\n\n### Related work\n\nOSKAN (OpenID Signing Key and Algorithm Negotiation, an individual draft by Dick Hardt for AB/Connect: https://github.com/dickhardt/oskan) defines Verifier Processing Rules for a new key set and a per-request algorithm parameter. If it is adopted, SL1 could reference those rules for items 1 and 3, and its parameter would also satisfy item 4. Items 2 and 5 are not in OSKAN and would stay SL1 requirements.\n\nThe algorithm list (PS256, ES256, EdDSA) currently sits in the IPSIE Common Requirements profile, so items 1-3 and 5 could move there if the WG wants them to apply beyond OpenID Connect.\n\nOnce this issue is approved on a working group call, I'll open a pull request against draft-openid-ipsie-sl1-profile.md.",
+      "createdAt": "2026-12-10T05:25:36Z",
+      "updatedAt": "2026-12-10T05:25:36Z",
+      "closedAt": null,
+      "comments": []
     }
   ],
   "pulls": [
